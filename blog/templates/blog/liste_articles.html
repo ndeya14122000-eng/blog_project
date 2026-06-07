@@ -1,0 +1,40 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Liste des articles - Mon Blog{% endblock %}
+
+{% block content %}
+<h1>📚 Articles</h1>
+<div class="row">
+  {% for article in articles %}
+    <div class="col-md-12">
+      <div class="card article-card">
+        <div class="card-body d-flex gap-3">
+          {% if article.cover_image %}
+            <img src="{{ article.cover_image.url }}" alt="cover" class="img-thumbnail" style="width:140px;height:90px;object-fit:cover;">
+          {% endif %}
+          <div>
+            <h5 class="card-title">{{ article.titre }}</h5>
+            <p class="card-subtitle mb-2 text-muted">Publié il y a {{ article.date_pub|timesince }}</p>
+            <p class="card-text">{{ article.contenu|truncatechars:250 }}</p>
+          </div>
+          <div class="btn-group" role="group">
+            <a href="{% url 'detail_article' article.id %}" class="btn btn-primary btn-sm">Lire plus</a>
+            <a href="{% url 'aimer_article' article.id %}" class="btn btn-like btn-sm {% if user in article.likes.all %}liked{% endif %}">❤️ {{ article.nombre_likes }}</a>
+            {% if user.is_authenticated and user.auteur == article.auteur %}
+              <a href="{% url 'modifier_article' article.id %}" class="btn btn-edit btn-sm">✏️ Modifier</a>
+              <a href="{% url 'supprimer_article' article.id %}" class="btn btn-delete btn-sm" onclick="return confirm('Êtes-vous sûr ?')">🗑️ Supprimer</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-md-12">
+      <div class="alert alert-info" role="alert">
+        <h4 class="alert-heading">Aucun article</h4>
+        <p>Aucun article trouvé pour le moment. Revenez bientôt !</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

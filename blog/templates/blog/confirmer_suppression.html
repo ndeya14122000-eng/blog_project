@@ -1,0 +1,25 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Confirmer la suppression - Mon Blog{% endblock %}
+
+{% block content %}
+<div class="alert alert-danger" role="alert">
+  <h4 class="alert-heading">⚠️ Attention !</h4>
+  <p>Êtes-vous sûr de vouloir supprimer cet article ?</p>
+  <hr>
+  <p class="mb-0"><strong>{{ article.titre }}</strong></p>
+</div>
+
+<div class="card mt-4">
+  <div class="card-body">
+    <p>Cette action est irréversible. Tous les commentaires liés à cet article seront également supprimés.</p>
+    
+    <form method="post" class="d-inline">
+      {% csrf_token %}
+      <button class="btn btn-danger btn-lg" type="submit">🗑️ Supprimer définitivement</button>
+    </form>
+    
+    <a href="{% url 'detail_article' article.id %}" class="btn btn-secondary btn-lg">Annuler</a>
+  </div>
+</div>
+{% endblock %}

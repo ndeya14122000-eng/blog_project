@@ -1,0 +1,67 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ article.titre }} - Mon Blog{% endblock %}
+
+{% block content %}
+<article>
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h1>{{ article.titre }}</h1>
+      <p class="text-muted">📅 Publié le {{ article.date_pub|date:"d M Y \à H:i" }} par <strong>{{ article.auteur.user.username }}</strong></p>
+    </div>
+    <div class="btn-group" role="group">
+      <a href="{% url 'aimer_article' article.id %}" class="btn btn-like {% if user in article.likes.all %}liked{% endif %}">❤️ {{ article.nombre_likes }}</a>
+      {% if user.is_authenticated and user.auteur == article.auteur %}
+        <a href="{% url 'modifier_article' article.id %}" class="btn btn-edit">✏️ Modifier</a>
+        <a href="{% url 'supprimer_article' article.id %}" class="btn btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?')">🗑️ Supprimer</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if article.cover_image %}
+    <div class="mb-4 text-center">
+      <img src="{{ article.cover_image.url }}" alt="cover" class="img-fluid rounded" style="max-height:360px; width:100%; object-fit:cover;">
+    </div>
+  {% endif %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="article-content">{{ article.contenu|linebreaks }}</div>
+    </div>
+  </div>
+
+  <section class="comment-section">
+    <h3>💬 Commentaires ({{ commentaires.count }})</h3>
+    
+    {% if commentaires %}
+      <div class="comments-list">
+        {% for c in commentaires %}
+          <div class="comment">
+            <p class="comment-author">{{ c.auteur.user.username }}</p>
+            <p class="text-muted small">{{ c.date_pub|date:"d M Y \à H:i" }}</p>
+            <div>{{ c.contenu|linebreaks }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">Pas encore de commentaires. Soyez le premier à commenter !</p>
+    {% endif %}
+  </section>
+
+  <section class="mt-5">
+    <h3>Laisser un commentaire</h3>
+    <form method="post" novalidate class="mt-4">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="id_contenu" class="form-label">Votre commentaire</label>
+        {{ form.contenu }}
+        {% for error in form.contenu.errors %}
+          <div class="alert alert-danger mt-2">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">✉️ Envoyer le commentaire</button>
+    </form>
+  </section>
+
+  <p class="mt-5"><a href="{% url 'liste_articles' %}" class="btn btn-outline-secondary">← Retour à la liste</a></p>
+</article>
+{% endblock %}
